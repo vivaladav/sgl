@@ -76,6 +76,10 @@ private:
 
     int mSoundtracks = 16;
 
+    unsigned int mVolumeAudio;
+    unsigned int mVolumeMusic;
+    unsigned int mVolumeSound;
+
     bool mValid = false;
 };
 
@@ -91,6 +95,10 @@ inline std::size_t AudioManager::GetFileId(const std::string & filename)
 inline AudioPlayer * AudioManager::GetPlayer() const { return mPlayer; }
 
 inline int AudioManager::GetNumSoundTracks() const { return mSoundtracks; }
+
+inline unsigned int AudioManager::GetVolumeAudio() const { return mVolumeAudio; }
+inline unsigned int AudioManager::GetVolumeMusic() const { return mVolumeMusic; }
+inline unsigned int AudioManager::GetVolumeSound() const { return mVolumeSound; }
 
 } // namespace media
 } // namespace sgl

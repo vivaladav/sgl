@@ -16,6 +16,11 @@
 #include <iostream>
 #include <cmath>
 
+namespace
+{
+const int maxPerc = 100;
+}
+
 namespace sgl
 {
 namespace media
@@ -224,62 +229,47 @@ Music * AudioManager::GetMusic(std::size_t fileId)
         return nullptr;
 }
 
-unsigned int AudioManager::GetVolumeAudio() const
-{
-    const int vol = Mix_MasterVolume(-1);
-    return static_cast<int>(roundf(vol * 100.f / MIX_MAX_VOLUME));
-}
-
-unsigned int AudioManager::GetVolumeMusic() const
-{
-   const int vol = Mix_VolumeMusic(-1);
-   return static_cast<int>(roundf(vol * 100.f / MIX_MAX_VOLUME));
-}
-
-unsigned int AudioManager::GetVolumeSound() const
-{
-    const int vol = Mix_Volume(-1, -1);
-    return static_cast<int>(roundf(vol * 100.f / MIX_MAX_VOLUME));
-}
-
 void AudioManager::SetVolumeAudio(unsigned int perc)
 {
-    const int maxPerc = 100;
-
     if(perc > maxPerc)
         perc = maxPerc;
 
-    const float fperc = static_cast<float>(perc);
-    const int vol = static_cast<int>(roundf(MIX_MAX_VOLUME * fperc / maxPerc));
-    Mix_MasterVolume(vol);
+    mVolumeAudio = perc;
+
+    // update other volumes accordingly
+    SetVolumeMusic(mVolumeMusic);
+    SetVolumeSound(mVolumeSound);
 }
 
 void AudioManager::SetVolumeMusic(unsigned int perc)
 {
-    const int maxPerc = 100;
-
     if(perc > maxPerc)
         perc = maxPerc;
 
-    const float fperc = static_cast<float>(perc);
-    const int vol = static_cast<int>(roundf(MIX_MAX_VOLUME * fperc / maxPerc));
+    mVolumeMusic = perc;
+
+    const float fperc = (mVolumeAudio * mVolumeMusic) / static_cast<float>(maxPerc * maxPerc);
+    const int vol = static_cast<int>(roundf(MIX_MAX_VOLUME * fperc));
     Mix_VolumeMusic(vol);
 }
 
 void AudioManager::SetVolumeSound(unsigned int perc)
 {
-    const int maxPerc = 100;
-
     if(perc > maxPerc)
         perc = maxPerc;
 
-    const float fperc = static_cast<float>(perc);
-    const int vol = static_cast<int>(roundf(MIX_MAX_VOLUME * fperc / maxPerc));
+    mVolumeSound = perc;
+
+    const float fperc = (mVolumeAudio * mVolumeSound) / static_cast<float>(maxPerc * maxPerc);
+    const int vol = static_cast<int>(roundf(MIX_MAX_VOLUME * fperc));
     Mix_Volume(-1, vol);
 }
 
 AudioManager::AudioManager()
     : mPlayer(new AudioPlayer(this))
+    , mVolumeAudio(maxPerc)
+    , mVolumeMusic(maxPerc)
+    , mVolumeSound(maxPerc)
 {
     // init audio system
     const int frequency = 44100;
