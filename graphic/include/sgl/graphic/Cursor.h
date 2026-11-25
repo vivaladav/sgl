@@ -20,6 +20,9 @@ public:
 
     void OnMouseMotion(core::MouseMotionEvent & event) override;
 
+protected:
+    Cursor() = default;
+
 private:
     int mHotX = 0;
     int mHotY = 0;

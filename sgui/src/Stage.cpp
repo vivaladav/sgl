@@ -2,7 +2,7 @@
 
 #include "sgl/core/event/MouseButtonEvent.h"
 #include "sgl/core/event/MouseMotionEvent.h"
-#include "sgl/graphic/Cursor.h"
+#include "sgl/graphic/DummyCursor.h"
 #include "sgl/graphic/ModuleGraphic.h"
 #include "sgl/sgui/Widget.h"
 
@@ -34,16 +34,48 @@ void Stage::SetCursor(graphic::Cursor * cursor, bool show)
 {
     sgl::graphic::ModuleGraphic::HideSystemCursor();
 
-    mCursor = cursor;
-    mShowCursor = show;
+    mCursorReal = cursor;
+
+    if(show)
+        ShowCursor();
+    else
+        HideCursor();
 }
 
 void Stage::ClearCursor()
 {
     sgl::graphic::ModuleGraphic::ShowSystemCursor();
 
-    mCursor = nullptr;
+    mCursorReal = nullptr;
+
+    HideCursor();
+}
+
+void Stage::HideCursor()
+{
     mShowCursor = false;
+    mRenderCursor = false;
+
+    mCursorDummy->SetPosition(mCursor->GetX(), mCursor->GetY());
+
+    mCursor = mCursorDummy;
+}
+
+void Stage::ShowCursor()
+{
+    // nothing to show
+    if(mCursorReal == nullptr)
+        return ;
+
+    // copy current cursor position
+    mCursorReal->SetPosition(mCursor->GetX(), mCursor->GetY());
+
+    mShowCursor = true;
+
+    mRenderCursor = true;
+    mTimerAutohideCursor = mTimeAutohideCursor;
+
+    mCursor = mCursorReal;
 }
 
 void Stage::CancelDeleteLater(Widget * w)
@@ -68,8 +100,7 @@ void Stage::Render()
     if(IsVisible())
         PropagateRender();
 
-    if(mRenderCursor)
-        mCursor->Render();
+    mCursor->Render();
 }
 
 void Stage::Update(float delta)
@@ -86,8 +117,23 @@ void Stage::Update(float delta)
         mTimerAutohideCursor -= delta;
 
         if(mTimerAutohideCursor < 0.f)
+        {
             mRenderCursor = false;
+            mCursorDummy->SetPosition(mCursor->GetX(), mCursor->GetY());
+            mCursor = mCursorDummy;
+        }
     }
+}
+
+Stage::Stage()
+    : mCursorDummy(new graphic::DummyCursor)
+    , mCursor(mCursorDummy)
+{
+}
+
+Stage::~Stage()
+{
+    delete mCursorDummy;
 }
 
 void Stage::OnMouseButtonDown(core::MouseButtonEvent & event)
@@ -107,15 +153,15 @@ void Stage::OnMouseMotion(core::MouseMotionEvent & event)
 
     PropagateMouseMotion(event);
 
-    // update cursor if set
-    if(mCursor != nullptr)
-    {
-        mCursor->OnMouseMotion(event);
+    // update cursor
+    mCursor->OnMouseMotion(event);
 
-        // render it if showing it and reset auto-hide timer
-        mRenderCursor = mShowCursor;
-        mTimerAutohideCursor = mTimeAutohideCursor;
-    }
+    // render it if showing it and reset auto-hide timer
+    mRenderCursor = mShowCursor;
+    mTimerAutohideCursor = mTimeAutohideCursor;
+
+    if(mRenderCursor)
+        mCursor = mCursorReal;
 }
 
 void Stage::OnMouseWheel(core::MouseWheelEvent & event)

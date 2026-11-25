@@ -52,8 +52,8 @@ public:
     void Update(float delta);
 
 private:
-    Stage() = default;
-    ~Stage() = default;
+    Stage();
+    ~Stage();
 
     void OnMouseButtonDown(core::MouseButtonEvent & event) override;
     void OnMouseButtonUp(core::MouseButtonEvent & event) override;
@@ -72,13 +72,14 @@ private:
 
     graphic::Font * mDefaultFont = nullptr;
 
+    graphic::Cursor * mCursorDummy = nullptr;
+    graphic::Cursor * mCursorReal = nullptr;
     graphic::Cursor * mCursor = nullptr;
     float mTimerAutohideCursor = 0.f;
     float mTimeAutohideCursor = 2.f;
     bool mAutohideCursor = false;
     bool mShowCursor = false;
     bool mRenderCursor = false;
-
 
     int mMouseX = -1;
     int mMouseY = -1;
@@ -93,22 +94,6 @@ inline int Stage::GetMouseX() const { return mMouseX; }
 inline int Stage::GetMouseY() const { return mMouseY; }
 
 // -- cursor --
-inline void Stage::HideCursor()
-{
-    mShowCursor = false;
-    mRenderCursor = false;
-}
-inline void Stage::ShowCursor()
-{
-    mShowCursor = true;
-
-    if(mCursor != nullptr)
-    {
-        mRenderCursor = true;
-
-        mTimerAutohideCursor = mTimeAutohideCursor;
-    }
-}
 inline void Stage::ToggleCursorVisibility()
 {
     if(mShowCursor)
