@@ -48,6 +48,10 @@ Widget::~Widget()
     }
 
     stage->CancelDeleteLater(this);
+
+    // hide tooltip if any
+    if(mTooltip != nullptr)
+        mTooltip->SetVisible(false);
 }
 
 void Widget::SetTooltip(Widget * t)
